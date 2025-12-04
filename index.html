@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Card Game Prototype</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b8c3a;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    #status {
+      margin-bottom: 16px;
+      padding: 10px;
+      background: #145c2a;
+      border-radius: 6px;
+    }
+
+    /* Hand cards (button wrapper) */
+    #hand .card-button {
+      margin: 3px;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+
+    #hand button:hover {
+      transform: translateY(-1px);
+    }
+
+    #trick, #history {
+      background: #145c2a;
+      border-radius: 6px;
+      padding: 8px;
+      min-height: 40px;
+    }
+
+    #history {
+      max-height: 250px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    #history li {
+      margin-bottom: 4px;
+    }
+
+    section {
+      margin-bottom: 16px;
+    }
+    
+    /* existing .hidden rule should look like this now */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Table layout */
+    #table {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .table-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .middle-row {
+      justify-content: space-between;
+    }
+
+    .player-slot {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Center area for current trick */
+    #center-area {
+      min-width: 260px;
+      max-width: 360px;
+      text-align: center;
+      background: #145c2a;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    #center-area h3 {
+      margin-top: 0;
+      margin-bottom: 6px;
+    }
+
+    /* Player panels around the table */
+    .player-panel {
+      background: #145c2a;
+      padding: 6px 10px;
+      border-radius: 10px;
+      min-width: 150px;
+      max-width: 220px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      font-size: 13px;
+    }
+
+    .player-panel.self {
+      background: #166b35;
+    }
+
+    .player-panel.current-turn {
+      box-shadow: 0 0 0 2px #ffd54f;
+    }
+
+    .player-name {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .player-cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    /* clickable cards in your hand */
+    .card-button {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 4px;
+      cursor: pointer;
+    }
+
+    .card-front {
+      width: 70px;           /* slightly bigger card */
+      height: 100px;
+      border-radius: 6px;
+      border: 1px solid #111;   /* thin black border */
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); /* subtle depth */
+    }
+
+
+    /* small backs for other players */
+    .card-back {
+      width: 24px;
+      height: 34px;
+      border-radius: 4px;
+      background-image: url("assets/card-back.png");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    /* label for your card count in the seat panel */
+    .card-count-label {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    /* Bottom row */
+    .bottom-row {
+      margin-top: 20px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .hand-section,
+    .history-section {
+      flex: 1;
+    }
+
+    /* Red suits in your hand */
+    #hand button.red-suit {
+      color: #c62828;
+    }
+    
+    #hand .card-button:hover .card-front {
+      transform: translateY(-2px);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    #lobby {
+      display: flex;
+      justify-content: center;
+      margin-top: 40px;
+    }
+
+    #lobby-card {
+      background: #145c2a;
+      padding: 20px;
+      border-radius: 10px;
+      width: 320px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    #lobby-card h2 {
+      margin-top: 0;
+    }
+
+    .field {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field label {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: none;
+      font-size: 14px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .buttons button {
+      flex: 1;
+      padding: 8px 0;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      background: #ffffff;
+      color: #000;
+    }
+
+    .buttons button:hover {
+      transform: translateY(-1px);
+    }
+
+    #lobbyStatus {
+      font-size: 13px;
+      margin-top: 4px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Card Game Prototype</h1>
+
+  <!-- LOBBY -->
+  <div id="lobby">
+    <div id="lobby-card">
+      <h2>Play Online</h2>
+      <p>Enter your name and either create a new room or join an existing one.</p>
+
+      <div class="field">
+        <label for="nameInput">Your name</label>
+        <input id="nameInput" type="text" placeholder="Anshraj" />
+      </div>
+
+      <div class="field">
+        <label for="roomInput">Room code (optional for creating)</label>
+        <input
+          id="roomInput"
+          type="text"
+          maxlength="4"
+          placeholder="ABCD"
+        />
+      </div>
+
+      <div class="buttons">
+        <button id="createBtn">Create Room</button>
+        <button id="joinBtn">Join Room</button>
+      </div>
+
+      <div id="lobbyStatus"></div>
+    </div>
+  </div>
+
+  <!-- GAME UI -->
+    <!-- GAME UI -->
+  <div id="gameArea" class="hidden">
+    <div id="status"></div>
+
+    <!-- Card table layout -->
+    <div id="table">
+      <div class="table-row top-row">
+        <div class="player-slot" id="player-top"></div>
+      </div>
+
+      <div class="table-row middle-row">
+        <div class="player-slot" id="player-left"></div>
+
+        <div id="center-area">
+          <h3>Current Trick</h3>
+          <div id="trick"></div>
+        </div>
+
+        <div class="player-slot" id="player-right"></div>
+      </div>
+
+      <div class="table-row bottom-row">
+        <div class="player-slot" id="player-bottom"></div>
+      </div>
+    </div>
+
+    <!-- Bottom panels: your hand + history -->
+    <div class="bottom-row">
+      <section class="hand-section">
+        <h2>Your Hand</h2>
+        <div id="hand"></div>
+      </section>
+
+      <section class="history-section">
+        <h2>Hand History</h2>
+        <ol id="history"></ol>
+      </section>
+    </div>
+  </div>
+
+
+  <script type="module" src="./dist/main.js"></script>
+</body>
+
+
+</html>

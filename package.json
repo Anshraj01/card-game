@@ -1,0 +1,16 @@
+{
+  "name": "card-game",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node server.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.0",
+    "ws": "^8.16.0"
+  }
+}
